@@ -173,11 +173,35 @@
       </div>
 
       <!-- Bannière de victoire -->
-      <div id="victoryBanner" class="hidden bg-gradient-to-r from-emerald-600 via-red-600 to-emerald-600 text-white rounded-2xl p-4 text-center shadow-lg">
+      <div id="victoryBanner" class="hidden bg-gradient-to-r from-emerald-600 via-red-600 to-emerald-600 text-white rounded-2xl p-4 sm:p-5 text-center shadow-lg space-y-3">
         <p class="text-xl sm:text-2xl font-extrabold">🎅 Bravo ! Joyeux Noël ! 🎄</p>
         <p class="text-sm sm:text-base font-medium mt-1">
           Message complet : <strong>HO-HO-HO!JOYEUX NOËL ET BONNE ANNÉE 2027 À TOUS!</strong>
         </p>
+
+        <!-- Formulaire pour inscrire son nom dans le palmarès -->
+        <form id="winnerForm" onsubmit="submitWinner(event)" class="max-w-md mx-auto pt-2 flex flex-col sm:flex-row gap-2">
+          <input id="winnerNameInput" type="text" maxlength="40" required
+            placeholder="Entrez votre nom ou prénom..."
+            class="flex-1 px-3.5 py-2 rounded-xl text-slate-900 font-semibold text-sm bg-white border border-white focus:outline-none focus:ring-2 focus:ring-amber-300" />
+          <button type="submit"
+            class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm px-4 py-2 rounded-xl shadow transition cursor-pointer">
+            🏆 M'inscrire
+          </button>
+        </form>
+        <p id="winnerSavedMsg" class="hidden text-xs sm:text-sm font-bold text-amber-200">
+          ✅ Votre nom a bien été ajouté au palmarès !
+        </p>
+
+        <!-- Attestation personnelle discrète pour capture d'écran (sans liste publique) -->
+        <div id="personalRankCard" class="hidden max-w-md mx-auto bg-slate-950/55 border border-white/30 rounded-2xl p-4 text-center space-y-1 shadow-inner">
+          <p class="text-xs uppercase tracking-wider text-amber-200 font-bold">Attestation personnelle de victoire</p>
+          <p id="personalRankHeadline" class="text-lg sm:text-xl font-extrabold text-white"></p>
+          <p id="personalRankMeta" class="text-xs text-slate-200"></p>
+          <p class="text-[11px] text-amber-100/90 pt-1">
+            Classement masqué aux autres joueurs : faites une capture d'écran de cet encadré pour justifier votre rang.
+          </p>
+        </div>
       </div>
 
       <!-- Message mystère progressif -->
@@ -191,8 +215,29 @@
             0 / 41 vitrines trouvées
           </span>
         </div>
+        <div id="mysteryBoard" class="flex flex-wrap gap-1.5 pt-1"></div>
+      </div>
 
-        <div id="mysteryBoard" class="flex flex-wrap gap-1.5 justify-center sm:justify-start pt-1"></div>
+      <!-- Palmarès des gagnants (masqué pendant le concours, révélé à la fin ou par l'organisateur) -->
+      <div class="bg-white border border-slate-300 rounded-2xl p-4 shadow-sm space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="winnersTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">🔒 Rang des gagnants (confidentiel)</h2>
+            <p id="winnersSubtitle" class="text-xs sm:text-sm text-slate-600">
+              La liste publique est masquée pendant toute la durée du concours afin que chacun garde la discrétion de son rang.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="winnersCount" class="text-xs sm:text-sm font-bold bg-slate-100 text-slate-800 px-3 py-1 rounded-full border border-slate-300">
+              0 inscrit
+            </span>
+            <button id="toggleWinnersRevealBtn" type="button" onclick="openOrganizerModal()"
+              class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs px-3 py-1.5 rounded-xl transition cursor-pointer">
+              🔓 Organisateur
+            </button>
+          </div>
+        </div>
+        <div id="winnersList" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2"></div>
       </div>
     </section>
 
@@ -225,24 +270,33 @@
       </div>
     </div>
     <div class="relative w-full max-w-5xl h-[75vh] bg-slate-950 rounded-2xl border border-slate-700 flex items-center justify-center overflow-auto p-2">
-      <img id="lightboxImg" src="" alt="Vitrine agrandie" class="max-w-full max-h-full object-contain rounded-lg transition-transform duration-200 cursor-zoom-in" onclick="toggleZoom(this)" />
-      <div id="lightboxFallback" class="hidden text-center text-slate-300 p-6">
-        <div class="text-5xl mb-2">📷</div>
-        <p id="lightboxFallbackText" class="text-sm"></p>
+      <img id="lightboxImg" src="" alt="Vitrine agrandie" onclick="toggleZoom(this)"
+        class="max-h-full max-w-full object-contain transition-transform duration-200 cursor-zoom-in rounded-xl" />
+      <div id="lightboxFallback" class="hidden flex-col items-center justify-center text-slate-300 gap-2 p-6 text-center">
+        <span class="text-5xl">📷</span>
+        <p id="lightboxFallbackText" class="text-sm font-semibold"></p>
       </div>
     </div>
   </div>
 
-  <!-- Modale Perdu (4e erreur) -->
-  <div id="lostModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-red-200">
-      <div class="text-5xl">❌</div>
-      <h3 class="text-2xl font-extrabold text-red-700">Perdu, recommencez.</h3>
-      <p class="text-sm text-slate-600">Vous avez dépassé la limite de 3 erreurs. Toutes les croix ont été effacées.</p>
-      <button type="button" onclick="closeLostModal()"
-        class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
-        Recommencer la partie
-      </button>
+  <!-- Modale Organisateur (afficher / masquer le palmarès en fin de concours) -->
+  <div id="organizerModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-200">
+      <h3 class="text-xl font-extrabold text-slate-900">Mode organisateur</h3>
+      <p class="text-sm text-slate-600">Entrez le code PIN pour afficher ou masquer le palmarès complet des gagnants.</p>
+      <input id="organizerPinInput" type="password" placeholder="Code PIN (ex: 2027)"
+        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-center font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      <p id="organizerPinError" class="hidden text-xs font-semibold text-red-600">Code incorrect.</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeOrganizerModal()"
+          class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold py-2 rounded-xl transition cursor-pointer">
+          Annuler
+        </button>
+        <button type="button" onclick="toggleContestReveal()"
+          class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl transition cursor-pointer">
+          Valider
+        </button>
+      </div>
     </div>
   </div>
 
@@ -261,6 +315,18 @@
           Oui, effacer
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modale Défaite (4e erreur) -->
+  <div id="lostModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-red-200">
+      <h3 class="text-xl font-extrabold text-red-700">Perdu, recommencez.</h3>
+      <p class="text-sm text-slate-600">Vous avez dépassé la limite de 3 erreurs. La grille a été remise à zéro.</p>
+      <button type="button" onclick="closeLostModal()"
+        class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
+        OK, nouvelle tentative
+      </button>
     </div>
   </div>
 
@@ -359,17 +425,81 @@
 
     const MAX_ERRORS = 3; // 3 erreurs maximum (la 4e réinitialise et affiche Perdu)
     const STORAGE_KEY = "jeu_noel_commercy_2027_v1";
+    const WINNERS_STORAGE_KEY = "jeu_noel_commercy_2027_winners";
+    const CONTEST_REVEAL_KEY = "jeu_noel_commercy_2027_reveal";
+    // Date optionnelle de fin de concours (laisser "" pour révéler uniquement via l'organisateur)
+    const CONTEST_END_ISO = ""; // ex: "2027-01-10T23:59:59"
+    const ORGANIZER_PIN = "2027";
     const MYSTERY_MESSAGE = "HO-HO-HO!JOYEUX NOËL ET BONNE ANNÉE 2027 À TOUS!";
     const MYSTERY_CHARS = Array.from(MYSTERY_MESSAGE);
 
+    // Correspondance mélangée entre chaque numéro de photo (1..41)
+    // et l'index exact (position) dans MYSTERY_CHARS.
+    // Vérification sur "HO-HO-HO!JOYEUX NOËL ET BONNE ANNÉE 2027 À TOUS!" :
+    // index 0..8   : H(0) O(1) -(2) H(3) O(4) -(5) H(6) O(7) !(8)
+    // index 9..14  : J(9) O(10) Y(11) E(12) U(13) X(14)  [espace: 15]
+    // index 16..19 : N(16) O(17) Ë(18) L(19)             [espace: 20]
+    // index 21..22 : E(21) T(22)                         [espace: 23]
+    // index 24..28 : B(24) O(25) N(26) N(27) E(28)       [espace: 29]
+    // index 30..34 : A(30) N(31) N(32) É(33) E(34)       [espace: 35]
+    // index 36..39 : 2(36) 0(37) 2(38) 7(39)             [espace: 40]
+    // index 41     : À(41)                               [espace: 42]
+    // index 43..47 : T(43) O(44) U(45) S(46) !(47)
+    const PHOTO_TO_MYSTERY_INDEX = {
+      1: 31,  // N (ANNÉE)
+      2: 44,  // O (TOUS!)
+      3: 2,   // - (HO-HO-HO!)
+      4: 5,   // - (HO-HO-HO!)
+      5: 13,  // U (JOYEUX)   <-- photo 5 -> U
+      6: 22,  // T (ET)
+      7: 36,  // 2 (2027)
+      8: 25,  // O (BONNE)
+      9: 28,  // E (BONNE)
+      10: 33, // É (ANNÉE)
+      11: 14, // X (JOYEUX)   <-- photo 11 -> X
+      12: 11, // Y (JOYEUX)
+      13: 24, // B (BONNE)
+      14: 0,  // H (HO-)
+      15: 34, // E (ANNÉE)
+      16: 19, // L (NOËL)
+      17: 7,  // O (HO!)
+      18: 30, // A (ANNÉE)    <-- photo 18 -> A
+      19: 12, // E (JOYEUX)
+      20: 21, // E (ET)
+      21: 16, // N (NOËL)     <-- photo 21 -> N
+      22: 26, // N (BONNE)
+      23: 38, // 2 (2027)
+      24: 1,  // O (HO-)      <-- photo 24 -> O
+      25: 3,  // H (HO-)
+      26: 18, // Ë (NOËL)
+      27: 27, // N (BONNE)
+      28: 9,  // J (JOYEUX)   <-- photo 28 -> J
+      29: 4,  // O (HO-)      <-- photo 29 -> O
+      30: 8,  // ! (HO!)
+      31: 32, // N (ANNÉE)
+      32: 37, // 0 (2027)
+      33: 6,  // H (HO!)
+      34: 10, // O (JOYEUX)
+      35: 46, // S (TOUS!)    <-- photo 35 -> S
+      36: 17, // O (NOËL)     <-- photo 36 -> O
+      37: 39, // 7 (2027)     <-- photo 37 -> 7
+      38: 45, // U (TOUS!)    <-- photo 38 -> U
+      39: 43, // T (TOUS!)    <-- photo 39 -> T
+      40: 41, // À (À)        <-- photo 40 -> À
+      41: 47  // ! (TOUS!)    <-- photo 41 -> !
+    };
+
     let gameState = loadState();
+    let winners = loadWinners();
+    let contestRevealedManual = loadContestReveal();
+    let hasSubmittedThisWin = false;
     let lightboxIdx = 1;
     let isZoomed = false;
 
     function defaultState() {
       return {
-        correctRows: {}, // { [row]: photo }
-        wrongCells: {},  // { "row-photo": true }
+        correctRows: {},
+        wrongCells: {},
         errors: 0
       };
     }
@@ -380,9 +510,9 @@
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         return {
-          correctRows: parsed.correctRows || {},
-          wrongCells: parsed.wrongCells || {},
-          errors: typeof parsed.errors === "number" ? parsed.errors : 0
+          correctRows: parsed && typeof parsed.correctRows === "object" ? parsed.correctRows : {},
+          wrongCells: parsed && typeof parsed.wrongCells === "object" ? parsed.wrongCells : {},
+          errors: parsed && typeof parsed.errors === "number" ? parsed.errors : 0
         };
       } catch (e) {
         return defaultState();
@@ -393,6 +523,180 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
       } catch (e) {}
+    }
+
+    function loadWinners() {
+      try {
+        const raw = localStorage.getItem(WINNERS_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveWinners() {
+      try {
+        localStorage.setItem(WINNERS_STORAGE_KEY, JSON.stringify(winners));
+      } catch (e) {}
+    }
+
+    function formatOrdinalFr(rank) {
+      return rank === 1 ? "1er" : `${rank}e`;
+    }
+
+    function loadContestReveal() {
+      try {
+        return localStorage.getItem(CONTEST_REVEAL_KEY) === "true";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function saveContestReveal(val) {
+      try {
+        localStorage.setItem(CONTEST_REVEAL_KEY, val ? "true" : "false");
+      } catch (e) {}
+    }
+
+    function isContestFinished() {
+      if (contestRevealedManual) return true;
+      if (!CONTEST_END_ISO) return false;
+      const endTime = Date.parse(CONTEST_END_ISO);
+      return !Number.isNaN(endTime) && Date.now() >= endTime;
+    }
+
+    function openOrganizerModal() {
+      const input = document.getElementById("organizerPinInput");
+      const err = document.getElementById("organizerPinError");
+      if (input) input.value = "";
+      if (err) err.classList.add("hidden");
+      document.getElementById("organizerModal").classList.remove("hidden");
+    }
+
+    function closeOrganizerModal() {
+      document.getElementById("organizerModal").classList.add("hidden");
+    }
+
+    function toggleContestReveal() {
+      const input = document.getElementById("organizerPinInput");
+      const err = document.getElementById("organizerPinError");
+      const pin = (input && input.value ? input.value : "").trim();
+      if (pin !== ORGANIZER_PIN) {
+        if (err) err.classList.remove("hidden");
+        return;
+      }
+      contestRevealedManual = !contestRevealedManual;
+      saveContestReveal(contestRevealedManual);
+      closeOrganizerModal();
+      renderWinners();
+    }
+
+    function showPersonalRankCard(entry, rank) {
+      const card = document.getElementById("personalRankCard");
+      const headline = document.getElementById("personalRankHeadline");
+      const meta = document.getElementById("personalRankMeta");
+      if (!card || !headline || !meta) return;
+
+      const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "🏅";
+      headline.textContent = `${medal} ${entry.name} — ${formatOrdinalFr(rank)} gagnant`;
+      meta.textContent = entry.date ? `Enregistré le ${entry.date}` : "Enregistrement validé";
+      card.classList.remove("hidden");
+    }
+
+    function renderWinners() {
+      const list = document.getElementById("winnersList");
+      const countBadge = document.getElementById("winnersCount");
+      const titleEl = document.getElementById("winnersTitle");
+      const subtitleEl = document.getElementById("winnersSubtitle");
+      if (!list || !countBadge) return;
+
+      const isContestOver = isContestFinished();
+      countBadge.textContent = `${winners.length} ${winners.length > 1 ? "inscrits" : "inscrit"}`;
+
+      if (!isContestOver) {
+        if (titleEl) titleEl.textContent = "🔒 Rang des gagnants (confidentiel)";
+        if (subtitleEl) {
+          subtitleEl.textContent =
+            "La liste publique est masquée pendant toute la durée du concours afin que chacun garde la discrétion de son rang.";
+        }
+        list.classList.add("hidden");
+        list.innerHTML = "";
+        return;
+      }
+
+      // Tri du 1er au dernier gagnant (ordre d'arrivée)
+      const orderedWinners = [...winners].sort((a, b) => {
+        const ta = typeof a.timestamp === "number" ? a.timestamp : 0;
+        const tb = typeof b.timestamp === "number" ? b.timestamp : 0;
+        return ta - tb;
+      });
+
+      if (titleEl) titleEl.textContent = "🏆 Palmarès complet du concours";
+      if (subtitleEl) subtitleEl.textContent = "Le concours est terminé : voici tous les gagnants dans l'ordre d'arrivée.";
+      list.classList.remove("hidden");
+
+      if (orderedWinners.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-500 col-span-full">Aucun gagnant inscrit pour le moment.</p>`;
+        return;
+      }
+
+      list.innerHTML = orderedWinners
+        .map((entry, idx) => {
+          const rank = idx + 1;
+          const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "🏅";
+          const safeName = String(entry.name)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+          const safeDate = entry.date
+            ? String(entry.date)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+            : "";
+
+          return `
+            <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-extrabold text-slate-900 shrink-0">${medal} ${formatOrdinalFr(rank)}</span>
+                <span class="font-semibold text-slate-800 truncate">${safeName}</span>
+              </div>
+              ${safeDate ? `<span class="text-xs text-slate-500 shrink-0">${safeDate}</span>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function submitWinner(event) {
+      event.preventDefault();
+      if (hasSubmittedThisWin) return;
+
+      const input = document.getElementById("winnerNameInput");
+      const name = (input.value || "").trim();
+      if (!name) return;
+
+      const now = new Date();
+      const dateStr = now.toLocaleString("fr-FR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      const entry = { name, date: dateStr };
+      winners.push(entry);
+      const rank = winners.length;
+      saveWinners();
+      renderWinners();
+
+      hasSubmittedThisWin = true;
+      document.getElementById("winnerForm").classList.add("hidden");
+      document.getElementById("winnerSavedMsg").classList.remove("hidden");
+      showPersonalRankCard(entry, rank);
     }
 
     // Dégradé de couleur rouge -> jaune -> vert pour les colonnes 1 à 41
@@ -509,22 +813,38 @@
         badge.textContent = "Gagné ! 🎉";
         badge.className = "bg-emerald-100 border border-emerald-400 text-emerald-900 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm";
         victoryBanner.classList.remove("hidden");
+        const winnerForm = document.getElementById("winnerForm");
+        const winnerSavedMsg = document.getElementById("winnerSavedMsg");
+        if (winnerForm && winnerSavedMsg) {
+          winnerForm.classList.toggle("hidden", hasSubmittedThisWin);
+          winnerSavedMsg.classList.toggle("hidden", !hasSubmittedThisWin);
+        }
       } else {
         badge.textContent = "En cours";
         badge.className = "bg-amber-100 border border-amber-300 text-amber-900 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm";
         victoryBanner.classList.add("hidden");
       }
 
+      renderWinners();
       renderMysteryMessage(good);
     }
 
     function renderMysteryMessage(correctCount) {
       const board = document.getElementById("mysteryBoard");
       const counter = document.getElementById("mysteryCounter");
-      const revealedLimit =
-        correctCount === 41
-          ? MYSTERY_CHARS.length
-          : Math.min(MYSTERY_CHARS.length, Math.floor((correctCount / 41) * MYSTERY_CHARS.length));
+
+      // Ensemble des positions (index dans MYSTERY_CHARS) déjà débloquées
+      // grâce aux bonnes photos trouvées par le joueur
+      const revealedIndices = new Set();
+      Object.values(gameState.correctRows).forEach((photoNum) => {
+        const targetIdx = PHOTO_TO_MYSTERY_INDEX[photoNum];
+        if (typeof targetIdx === "number") {
+          revealedIndices.add(targetIdx);
+        }
+      });
+
+      // Une fois les 41 vitrines trouvées, tout le message est affiché
+      const allSolved = correctCount === 41;
 
       counter.textContent = `${correctCount} / 41 vitrines trouvées`;
       board.innerHTML = "";
@@ -534,7 +854,7 @@
         if (char === " ") {
           tile.className = "mystery-tile mystery-space";
           tile.setAttribute("aria-hidden", "true");
-        } else if (idx < revealedLimit) {
+        } else if (allSolved || revealedIndices.has(idx)) {
           tile.className = "mystery-tile mystery-revealed";
           tile.textContent = char;
         } else {
@@ -663,6 +983,11 @@
 
     function confirmReset() {
       gameState = defaultState();
+      hasSubmittedThisWin = false;
+      const input = document.getElementById("winnerNameInput");
+      if (input) input.value = "";
+      const personalCard = document.getElementById("personalRankCard");
+      if (personalCard) personalCard.classList.add("hidden");
       saveState();
       closeResetConfirm();
       buildTable();
@@ -684,12 +1009,143 @@
     window.closeResetConfirm = closeResetConfirm;
     window.confirmReset = confirmReset;
     window.closeLostModal = closeLostModal;
+    window.submitWinner = submitWinner;
+    window.openOrganizerModal = openOrganizerModal;
+    window.closeOrganizerModal = closeOrganizerModal;
+    window.toggleContestReveal = toggleContestReveal;
+    window.winners = winners;
+    window.saveWinners = saveWinners;
+    window.renderWinners = renderWinners;
+    window.showPersonalRankCard = showPersonalRankCard;
+    window.hasSubmittedThisWin = hasSubmittedThisWin;
 
     // Initialisation au chargement
     document.addEventListener("DOMContentLoaded", () => {
       buildTable();
       updateUI();
+      renderWinners();
     });
+  </script>
+
+  <!-- Synchronisation en ligne du palmarès (partagé entre tous les joueurs) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "jeu-noel-commercy-2027";
+    // Configuration Firebase de votre projet (jeu-de-noel-141de)
+    const PROJECT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDgNZTMNUzQQty9pz2DSITT8ni6GDqHLpI",
+      authDomain: "jeu-de-noel-141de.firebaseapp.com",
+      projectId: "jeu-de-noel-141de",
+      storageBucket: "jeu-de-noel-141de.firebasestorage.app",
+      messagingSenderId: "720021650079",
+      appId: "1:720021650079:web:423d421065efc8496800aa"
+    };
+    const firebaseConfig =
+      typeof __firebase_config !== "undefined" && __firebase_config
+        ? JSON.parse(__firebase_config)
+        : PROJECT_FIREBASE_CONFIG;
+
+    let cloudDb = null;
+    let cloudUser = null;
+    let hasSubmittedThisWin = Boolean(window.hasSubmittedThisWin);
+
+    async function initCloudWinners() {
+      if (!firebaseConfig) return;
+      try {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        cloudDb = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          cloudUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          cloudUser = cred.user;
+        }
+
+        if (!cloudUser) return;
+
+        const winnersCol = collection(cloudDb, "artifacts", appId, "public", "data", "winners");
+        onSnapshot(
+          winnersCol,
+          (snapshot) => {
+            const list = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data && data.name) {
+                list.push({
+                  name: String(data.name),
+                  date: String(data.date || ""),
+                  timestamp: typeof data.timestamp === "number" ? data.timestamp : 0
+                });
+              }
+            });
+            // Tri du premier gagnant au dernier (ordre chronologique croissant)
+            list.sort((a, b) => a.timestamp - b.timestamp);
+            winners = list;
+            window.winners = winners;
+            if (typeof saveWinners === "function") saveWinners();
+            if (typeof renderWinners === "function") renderWinners();
+          },
+          (error) => {
+            console.warn("Erreur de lecture du palmarès en ligne :", error);
+          }
+        );
+      } catch (err) {
+        console.warn("Palmarès en ligne indisponible, repli local :", err);
+      }
+    }
+
+    // Remplace submitWinner pour enregistrer aussi en ligne et afficher le rang discret
+    const localSubmitWinner = window.submitWinner;
+    window.submitWinner = async function (event) {
+      event.preventDefault();
+      if (hasSubmittedThisWin) return;
+
+      const input = document.getElementById("winnerNameInput");
+      const name = (input && input.value ? input.value : "").trim();
+      if (!name) return;
+
+      const now = new Date();
+      const dateStr = now.toLocaleString("fr-FR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      const timestamp = Date.now();
+
+      if (cloudDb && cloudUser) {
+        try {
+          const winnersCol = collection(cloudDb, "artifacts", appId, "public", "data", "winners");
+          await addDoc(winnersCol, { name, date: dateStr, timestamp });
+          // Calcul du rang exact d'après la liste synchronisée (repli sur taille locale)
+          const existingCount = Array.isArray(window.winners) ? window.winners.length : 0;
+          const rank = Math.max(1, existingCount);
+          hasSubmittedThisWin = true;
+          window.hasSubmittedThisWin = true;
+          document.getElementById("winnerForm").classList.add("hidden");
+          document.getElementById("winnerSavedMsg").classList.remove("hidden");
+          if (typeof showPersonalRankCard === "function") {
+            showPersonalRankCard({ name, date: dateStr }, rank);
+          }
+          return;
+        } catch (err) {
+          console.warn("Impossible d'enregistrer en ligne, sauvegarde locale :", err);
+        }
+      }
+
+      if (typeof localSubmitWinner === "function") {
+        localSubmitWinner(event);
+      }
+    };
+
+    initCloudWinners();
   </script>
 </body>
 </html>
